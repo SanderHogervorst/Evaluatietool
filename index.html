@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Evaluatie</title>
+<style>
+  :root {
+    --inkt: #1d2a33;
+    --zacht: #5b6b75;
+    --lijn: #dfe5e8;
+    --achter: #f4f6f5;
+    --kaart: #ffffff;
+    --accent: #1f6f6b;
+    --accent-licht: #e3f1ef;
+    --zelf: #8a5a00;
+    --zelf-licht: #fff3dc;
+    --fout: #b3261e;
+    --ok: #1e7a3c;
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    color: var(--inkt);
+    background: var(--achter);
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+  }
+  header.balk {
+    position: sticky; top: 0; z-index: 10;
+    display: flex; align-items: center; gap: 12px;
+    padding: 10px 18px;
+    background: var(--kaart);
+    border-bottom: 1px solid var(--lijn);
+  }
+  header.balk .logo { font-weight: 700; letter-spacing: .2px; }
+  header.balk .wie { margin-left: auto; color: var(--zacht); font-size: 14px; }
+  header.balk button { margin-left: 4px; }
+  .demo {
+    background: var(--zelf-licht); color: var(--zelf);
+    padding: 8px 18px; font-size: 14px; border-bottom: 1px solid #f1dfb8;
+  }
+  main { max-width: 760px; margin: 0 auto; padding: 22px 16px 120px; }
+  main.breed { max-width: 1280px; }
+  h1 { font-size: 26px; margin: 0 0 6px; }
+  h2 { font-size: 22px; margin: 0 0 4px; }
+  .sub { color: var(--zacht); margin: 0 0 18px; font-size: 15px; }
+  .kaart {
+    background: var(--kaart); border: 1px solid var(--lijn);
+    border-radius: var(--radius); padding: 20px;
+  }
+  .aanmelden { max-width: 420px; margin: 40px auto 0; }
+  label { display: block; font-size: 14px; font-weight: 600; margin: 14px 0 6px; }
+  input, select, textarea {
+    width: 100%; font: inherit; color: inherit;
+    padding: 10px 12px; border: 1px solid var(--lijn); border-radius: 8px; background: #fff;
+  }
+  input:focus, select:focus, textarea:focus, button:focus-visible {
+    outline: 2px solid var(--accent); outline-offset: 1px;
+  }
+  button {
+    font: inherit; cursor: pointer; border-radius: 8px;
+    border: 1px solid var(--lijn); background: #fff; color: var(--inkt);
+    padding: 8px 14px;
+  }
+  button:disabled { opacity: .55; cursor: default; }
+  button.hoofd {
+    background: var(--accent); border-color: var(--accent); color: #fff;
+    font-weight: 600; padding: 11px 18px;
+  }
+  button.vol { width: 100%; margin-top: 18px; }
+  button.link {
+    border: none; background: none; color: var(--accent);
+    padding: 6px 0; text-decoration: underline; text-underline-offset: 3px;
+  }
+  .rij { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .terug { margin-bottom: 14px; }
+
+  /* Lessenlijst */
+  .lessen { display: grid; gap: 10px; }
+  .les-knop {
+    display: flex; align-items: center; gap: 12px; text-align: left;
+    padding: 14px 16px; border-radius: var(--radius); background: var(--kaart);
+  }
+  .les-knop:hover { border-color: var(--accent); }
+  .les-knop .t { font-weight: 600; }
+  .les-knop .d { color: var(--zacht); font-size: 14px; }
+  .les-knop .pijl { margin-left: auto; color: var(--zacht); font-size: 20px; }
+  .label {
+    display: inline-block; font-size: 12px; font-weight: 600;
+    padding: 2px 8px; border-radius: 99px; background: var(--achter); color: var(--zacht);
+  }
+  .label.open { background: var(--accent-licht); color: var(--accent); }
+
+  /* Doelen (leerling) */
+  .doel { padding: 18px 0; border-top: 1px solid var(--lijn); }
+  .doel:first-child { border-top: none; padding-top: 4px; }
+  .doel .tekst { font-weight: 600; margin: 0 0 10px; }
+  .schaal { display: flex; gap: 8px; flex-wrap: wrap; }
+  .schaal button {
+    min-width: 48px; height: 48px; font-size: 18px; font-weight: 600; padding: 0 12px;
+  }
+  .schaal button[aria-checked="true"] {
+    background: var(--accent); border-color: var(--accent); color: #fff;
+  }
+  .schaal-uitleg { display: flex; justify-content: space-between; font-size: 12px; color: var(--zacht); margin-top: 4px; max-width: 360px; }
+  .doel textarea { margin-top: 10px; min-height: 44px; resize: vertical; font-size: 15px; }
+  .resultaat {
+    margin-top: 10px; font-size: 14px; background: var(--accent-licht);
+    border-radius: 8px; padding: 8px 12px; color: var(--accent);
+  }
+
+  /* Leerkrachtraster */
+  .werkbalk { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; }
+  .legende { display: flex; gap: 14px; font-size: 13px; color: var(--zacht); flex-wrap: wrap; }
+  .stip { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+  .raster-wrap {
+    overflow: auto; background: var(--kaart);
+    border: 1px solid var(--lijn); border-radius: var(--radius); max-height: calc(100vh - 230px);
+  }
+  table.raster { border-collapse: separate; border-spacing: 0; min-width: 100%; font-size: 14px; }
+  .raster th, .raster td { border-bottom: 1px solid var(--lijn); padding: 8px 10px; vertical-align: middle; }
+  .raster thead th {
+    position: sticky; top: 0; z-index: 2; background: #fafbfb;
+    text-align: left; font-weight: 600; vertical-align: bottom;
+  }
+  .raster th.naam, .raster td.naam {
+    position: sticky; left: 0; z-index: 1; background: var(--kaart);
+    min-width: 170px; border-right: 1px solid var(--lijn);
+  }
+  .raster thead th.naam { z-index: 3; background: #fafbfb; }
+  .raster .dkop { min-width: 150px; max-width: 220px; }
+  .raster .dkop .nr { display: block; font-size: 12px; color: var(--zacht); }
+  .raster .dkop .dt {
+    display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical;
+    overflow: hidden; font-weight: 500;
+  }
+  .cel { display: flex; align-items: center; gap: 6px; }
+  .cel .z {
+    min-width: 34px; text-align: center; padding: 3px 6px; border-radius: 6px;
+    background: var(--zelf-licht); color: var(--zelf); font-weight: 600; font-size: 13px;
+  }
+  .cel .z.leeg { background: var(--achter); color: #aab4ba; font-weight: 400; }
+  .cel .z.opm { text-decoration: underline dotted; cursor: help; }
+  .cel select, .cel input { width: 64px; padding: 5px 6px; font-size: 14px; }
+  .cel .e { min-width: 38px; text-align: right; color: var(--accent); font-weight: 600; font-size: 13px; }
+  .cel.vuil select, .cel.vuil input { border-color: var(--zelf); background: var(--zelf-licht); }
+  td.gem { font-weight: 700; color: var(--accent); white-space: nowrap; }
+  .vink { color: var(--ok); font-weight: 700; margin-left: 4px; }
+  .naam .code { display: block; font-size: 12px; color: var(--zacht); }
+
+  .opslaanbalk {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
+    display: flex; align-items: center; justify-content: center; gap: 14px;
+    padding: 12px 16px; background: var(--kaart); border-top: 1px solid var(--lijn);
+    box-shadow: 0 -4px 16px rgba(0,0,0,.05);
+  }
+
+  /* Meldingen */
+  .melding {
+    position: fixed; left: 50%; bottom: 84px; transform: translateX(-50%);
+    background: var(--inkt); color: #fff; padding: 10px 16px; border-radius: 8px;
+    font-size: 15px; z-index: 50; max-width: 90vw; box-shadow: 0 6px 20px rgba(0,0,0,.2);
+  }
+  .melding.fout { background: var(--fout); }
+  .melding.ok { background: var(--ok); }
+  .bezig { color: var(--zacht); padding: 40px 0; text-align: center; }
+  .foutvak { color: var(--fout); margin-top: 12px; font-size: 14px; }
+  .spinner {
+    display: inline-block; width: 16px; height: 16px; vertical-align: -3px; margin-right: 8px;
+    border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%;
+    animation: draai .7s linear infinite;
+  }
+  @keyframes draai { to { transform: rotate(360deg); } }
+  .leeg-staat { color: var(--zacht); text-align: center; padding: 30px 10px; }
+
+  /* Keuzescherm */
+  .keuze-knop {
+    display: flex; align-items: center; gap: 14px; width: 100%; text-align: left;
+    padding: 16px 18px; margin-top: 12px; border-radius: var(--radius); font-size: 16px;
+  }
+  .keuze-knop:not(.hoofd):hover { border-color: var(--accent); }
+  .keuze-knop small { font-size: 13px; opacity: .85; font-weight: 400; }
+  .keuze-knop .ico { font-size: 26px; line-height: 1; }
+</style>
+</head>
+<body>
+<header class="balk">
+  <span class="logo">Evaluatie</span>
+  <span class="wie" id="wie"></span>
+</header>
+<div id="demo" class="demo" hidden></div>
+<main id="app"><p class="bezig"><span class="spinner"></span>Laden…</p></main>
+
+<script>
+/* ============================================================
+ *  INSTELLING: plak hier de URL van je Apps Script web-app.
+ *  (eindigt op /exec). Zolang dit niet ingevuld is, draait de
+ *  app in demomodus met voorbeeldgegevens.
+ * ============================================================ */
+const API_URL = 'https://script.google.com/macros/s/AKfycbwbdP0RSURubl5uSKoXJFO0dZJONKRsydBuBQfhDMWYewimEy3fY-HJv2khpvkAyhU/exec';
+
+const DEMO_MODUS = !/^https:\/\/script\.google\.com\/.+\/exec/.test(API_URL);
+
+/* ---------- Hulpmiddelen ---------- */
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmt = n => (n === '' || n == null) ? '–' : Number(n).toLocaleString('nl-BE', { maximumFractionDigits: 2 });
+const opslag = {
+  get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} },
+};
+const sessie = {
+  get(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } },
+  set(k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} },
+  weg(k) { try { sessionStorage.removeItem(k); } catch (e) {} },
+};
+const params = new URLSearchParams(location.search);
+const app = $('#app');
+
+function melding(tekst, soort = '') {
+  const m = document.createElement('div');
+  m.className = 'melding ' + soort;
+  m.textContent = tekst;
+  document.body.appendChild(m);
+  setTimeout(() => m.remove(), soort === 'fout' ? 5000 : 2600);
+}
+
+function eind(z, k, les) {
+  const wz = les.wz, wl = les.wl;
+  if (wz + wl <= 0) return '';
+  if (wz > 0 && z === '') return '';
+  if (wl > 0 && k === '') return '';
+  const v = ((wz > 0 ? wz * z : 0) + (wl > 0 ? wl * k : 0)) / (wz + wl);
+  return Math.round(v * 100) / 100;
+}
+
+/** Waarden van de schaal als knoppen/keuzelijst mogelijk is, anders null. */
+function schaalWaarden(les) {
+  const { min, max } = les;
+  if (Number.isInteger(min) && Number.isInteger(max) && max >= min && max - min <= 10) {
+    return Array.from({ length: max - min + 1 }, (_, i) => min + i);
+  }
+  return null;
+}
+
+/* ---------- Verbinding met de backend ---------- */
+async function api(actie, data = {}) {
+  if (DEMO_MODUS) return demoApi(actie, JSON.parse(JSON.stringify(data)));
+  let r;
+  try {
+    r = await fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' }, // vermijdt CORS-preflight
+      body: JSON.stringify({ actie, ...data }),
+    });
+  } catch (e) {
+    throw new Error('Geen verbinding met de server. Controleer je internet.');
+  }
+  let j;
+  try { j = await r.json(); } catch (e) { throw new Error('Onverwacht antwoord van de server.'); }
+  if (!j.ok) throw new Error(j.fout || 'Onbekende fout.');
+  return j;
+}
+
+/* ---------- Toestand ---------- */
+const S = {
+  modus: (params.has('leerkracht') || sessie.get('ev_lk')) ? 'lk' : null, // null = keuzescherm
+  klassen: [],
+  klas: params.get('klas') || opslag.get('ev_klas') || '',
+  // leerling
+  code: '', naam: '', lessen: [], les: null,
+  // leerkracht
+  lkcode: sessie.get('ev_lk') || '', lk: null, vuil: {},
+};
+
+function zetWie(tekst, metAfmelden) {
+  const w = $('#wie');
+  w.innerHTML = esc(tekst) + (metAfmelden ? ' <button id="afmelden">Afmelden</button>' : '');
+  if (metAfmelden) $('#afmelden').onclick = afmelden;
+}
+
+function afmelden() {
+  if (Object.keys(S.vuil).length && !confirm('Je hebt niet-opgeslagen wijzigingen. Toch afmelden?')) return;
+  S.code = ''; S.naam = ''; S.les = null; S.lk = null; S.vuil = {};
+  if (S.modus === 'lk') { S.lkcode = ''; sessie.weg('ev_lk'); }
+  S.modus = null;
+  verwijderOpslaanbalk();
+  toonStart();
+}
+
+window.addEventListener('beforeunload', e => {
+  if (Object.keys(S.vuil).length) { e.preventDefault(); e.returnValue = ''; }
+});
+
+/* ============================================================
+ *  START / AANMELDEN
+ * ============================================================ */
+async function start() {
+  if (DEMO_MODUS) {
+    const d = $('#demo');
+    d.hidden = false;
+    d.innerHTML = '<strong>Demomodus</strong> – er is nog geen server gekoppeld; niets wordt bewaard. ' +
+      'Probeer leerlingcode <code>AB12</code> of leerkrachtcode <code>demo</code>.';
+  }
+  try {
+    S.klassen = (await api('klassen')).klassen;
+  } catch (e) {
+    app.innerHTML = `<div class="kaart aanmelden"><h2>Kan niet laden</h2><p class="foutvak">${esc(e.message)}</p>
+      <button class="hoofd vol" onclick="location.reload()">Opnieuw proberen</button></div>`;
+    return;
+  }
+  if (S.modus === 'lk' && S.lkcode && S.klas) {
+    // automatisch opnieuw aanmelden binnen dezelfde browsersessie
+    return aanmelden(true);
+  }
+  toonStart();
+}
+
+function toonStart() {
+  app.className = '';
+  zetWie('', false);
+  if (!S.modus) return toonKeuze();
+  const lk = S.modus === 'lk';
+  const opties = S.klassen.map(k =>
+    `<option ${k.toLowerCase() === S.klas.toLowerCase() ? 'selected' : ''}>${esc(k)}</option>`).join('');
+  app.innerHTML = `
+    <form class="kaart aanmelden" id="loginForm" autocomplete="off">
+      <button type="button" class="link terug" id="naarKeuze">‹ Terug</button>
+      <h1>${lk ? 'Aanmelden als leerkracht' : 'Aanmelden als leerling'}</h1>
+      <p class="sub">${lk ? 'Kies je klas en geef je leerkrachtcode in.' : 'Kies je klas en geef je persoonlijke code in.'}</p>
+      <label for="klas">Klas</label>
+      <select id="klas" required>
+        ${S.klassen.length ? '' : '<option value="">Geen klassen gevonden</option>'}
+        ${opties}
+      </select>
+      <label for="code">${lk ? 'Leerkrachtcode' : 'Jouw code'}</label>
+      <input id="code" ${lk ? 'type="password"' : 'autocapitalize="characters" spellcheck="false"'} required>
+      <div class="foutvak" id="loginFout" role="alert"></div>
+      <button class="hoofd vol" id="loginKnop">Aanmelden</button>
+    </form>`;
+  $('#code').focus();
+  $('#naarKeuze').onclick = () => { S.modus = null; toonStart(); };
+  $('#loginForm').onsubmit = e => { e.preventDefault(); aanmelden(false); };
+}
+
+function toonKeuze() {
+  app.innerHTML = `
+    <div class="kaart aanmelden keuze">
+      <h1>Evaluatie</h1>
+      <p class="sub">Hoe wil je aanmelden?</p>
+      <button class="keuze-knop hoofd" id="alsLln">
+        <span class="ico" aria-hidden="true">🎒</span>
+        <span><strong>Aanmelden als leerling</strong><br><small>Beoordeel jezelf op de doelen van de les</small></span>
+      </button>
+      <button class="keuze-knop" id="alsLk">
+        <span class="ico" aria-hidden="true">🧑‍🏫</span>
+        <span><strong>Aanmelden als leerkracht</strong><br><small>Evalueer leerlingen en beheer lessen</small></span>
+      </button>
+    </div>`;
+  $('#alsLln').onclick = () => { S.modus = 'lln'; toonStart(); };
+  $('#alsLk').onclick = () => { S.modus = 'lk'; toonStart(); };
+}
+
+async function aanmelden(automatisch) {
+  let knop;
+  if (!automatisch) {
+    S.klas = $('#klas').value;
+    const code = $('#code').value.trim();
+    if (!S.klas || !code) return;
+    if (S.modus === 'lk') S.lkcode = code; else S.code = code.toUpperCase();
+    knop = $('#loginKnop');
+    knop.disabled = true;
+    knop.innerHTML = '<span class="spinner"></span>Aanmelden…';
+  } else {
+    app.innerHTML = '<p class="bezig"><span class="spinner"></span>Aanmelden…</p>';
+  }
+  try {
+    if (S.modus === 'lk') {
+      const r = await api('leerkrachtLogin', { klas: S.klas, lkcode: S.lkcode });
+      sessie.set('ev_lk', S.lkcode);
+      S.lessen = r.lessen;
+      opslag.set('ev_klas', S.klas);
+      toonLkLessen();
+    } else {
+      const r = await api('leerlingLogin', { klas: S.klas, code: S.code });
+      S.naam = r.naam;
+      S.lessen = r.lessen;
+      opslag.set('ev_klas', S.klas);
+      toonLlnLessen();
+    }
+  } catch (e) {
+    if (automatisch) { sessie.weg('ev_lk'); S.lkcode = ''; toonStart(); return; }
+    $('#loginFout').textContent = e.message;
+    knop.disabled = false;
+    knop.textContent = 'Aanmelden';
+  }
+}
+
+/* ============================================================
+ *  LEERLING
+ * ============================================================ */
+function toonLlnLessen() {
+  app.className = '';
+  zetWie(`${S.naam} · ${S.klas}`, true);
+  app.innerHTML = `
+    <h1>Hallo ${esc(S.naam.split(' ')[0])}</h1>
+    <p class="sub">Kies de les die je wil evalueren.</p>
+    <div class="lessen">
+      ${S.lessen.length ? S.lessen.map(l => `
+        <button class="les-knop" data-les="${esc(l.id)}">
+          <span><span class="t">${esc(l.titel)}</span><br><span class="d">${esc(l.datum || '')}</span></span>
+          <span class="pijl">›</span>
+        </button>`).join('') : '<div class="kaart leeg-staat">Er staan op dit moment geen lessen open.</div>'}
+    </div>`;
+  $$('[data-les]').forEach(b => b.onclick = () => openLlnLes(b.dataset.les));
+}
+
+async function openLlnLes(id) {
+  app.innerHTML = '<p class="bezig"><span class="spinner"></span>Doelen ophalen…</p>';
+  try {
+    const r = await api('leerlingLes', { klas: S.klas, code: S.code, les: id });
+    S.les = r;
+    S.les.invul = {};
+    r.doelen.forEach(g => {
+      const s = r.scores[g.id];
+      S.les.invul[g.id] = s ? s.score : '';
+    });
+    toonLlnLes();
+  } catch (e) {
+    melding(e.message, 'fout');
+    toonLlnLessen();
+  }
+}
+
+function toonLlnLes() {
+  const { les, doelen, resultaat, invul } = S.les;
+  const waarden = schaalWaarden(les);
+  const alIngevuld = Object.keys(S.les.scores).length > 0;
+  app.className = '';
+  app.innerHTML = `
+    <button class="link terug" id="terug">‹ Alle lessen</button>
+    <h2>${esc(les.titel)}</h2>
+    <p class="sub">${esc(les.datum || '')}${les.datum ? ' · ' : ''}Geef jezelf per doel een score van ${fmt(les.min)} tot ${fmt(les.max)}.</p>
+    <div class="kaart">
+      ${doelen.length ? doelen.map(g => {
+        const v = invul[g.id];
+        const res = resultaat && resultaat[g.id];
+        const invoer = waarden
+          ? `<div class="schaal" role="radiogroup" aria-label="Score">
+               ${waarden.map(w => `<button type="button" role="radio" data-doel="${esc(g.id)}" data-w="${w}"
+                 aria-checked="${v === w}">${w}</button>`).join('')}
+             </div>
+             <div class="schaal-uitleg"><span>${fmt(les.min)} = nog niet</span><span>${fmt(les.max)} = helemaal</span></div>`
+          : `<input type="number" inputmode="decimal" step="0.5" min="${les.min}" max="${les.max}"
+               data-doel="${esc(g.id)}" class="getal" value="${v === '' ? '' : v}" style="max-width:140px">`;
+        return `<div class="doel">
+          <p class="tekst">${esc(g.tekst)}</p>
+          ${invoer}
+          ${res ? `<div class="resultaat">Leerkracht: <strong>${fmt(res.leerkracht)}</strong> · Eindscore: <strong>${fmt(res.eind)}</strong> / ${fmt(les.max)}</div>` : ''}
+        </div>`;
+      }).join('') : '<p class="leeg-staat">Voor deze les zijn nog geen doelen gekozen.</p>'}
+    </div>
+    ${doelen.length ? `<button class="hoofd vol" id="verstuur">${alIngevuld ? 'Wijzigingen versturen' : 'Versturen'}</button>` : ''}`;
+
+  $('#terug').onclick = toonLlnLessen;
+  $$('.schaal button').forEach(b => b.onclick = () => {
+    const id = b.dataset.doel, w = Number(b.dataset.w);
+    invul[id] = invul[id] === w ? '' : w; // nogmaals tikken = wissen
+    $$(`.schaal button[data-doel="${CSS.escape(id)}"]`).forEach(x =>
+      x.setAttribute('aria-checked', String(Number(x.dataset.w) === invul[id])));
+  });
+  $$('input.getal').forEach(i => i.oninput = () => {
+    invul[i.dataset.doel] = i.value === '' ? '' : Number(i.value);
+  });
+  const v = $('#verstuur');
+  if (v) v.onclick = verstuurLln;
+}
+
+async function verstuurLln() {
+  const { les, doelen, invul } = S.les;
+  const open = doelen.filter(g => invul[g.id] === '').length;
+  for (const g of doelen) {
+    const s = invul[g.id];
+    if (s !== '' && (isNaN(s) || s < les.min || s > les.max)) {
+      melding(`Scores moeten tussen ${fmt(les.min)} en ${fmt(les.max)} liggen.`, 'fout');
+      return;
+    }
+  }
+  if (open && !confirm(`Je hebt ${open} doel${open > 1 ? 'en' : ''} nog niet gescoord. Toch versturen?`)) return;
+  const knop = $('#verstuur');
+  knop.disabled = true;
+  knop.innerHTML = '<span class="spinner"></span>Versturen…';
+  try {
+    await api('leerlingBewaar', {
+      klas: S.klas, code: S.code, les: les.id,
+      scores: doelen.map(g => ({ doel: g.id, score: invul[g.id] })),
+    });
+    melding('Verstuurd! Bedankt.', 'ok');
+    await openLlnLes(les.id);
+  } catch (e) {
+    melding(e.message, 'fout');
+    knop.disabled = false;
+    knop.textContent = 'Opnieuw versturen';
+  }
+}
+
+/* ============================================================
+ *  LEERKRACHT
+ * ============================================================ */
+function toonLkLessen() {
+  app.className = '';
+  verwijderOpslaanbalk();
+  zetWie(`Leerkracht · ${S.klas}`, true);
+  app.innerHTML = `
+    <h1>Klas ${esc(S.klas)}</h1>
+    <p class="sub">Kies een les om te evalueren. Lessen en doelen beheer je in de klas-Sheet; klik daarna op Vernieuwen.</p>
+    <div class="rij" style="margin-bottom:14px">
+      <button id="vernieuwLessen">Vernieuwen</button>
+    </div>
+    <div class="lessen">
+      ${S.lessen.length ? S.lessen.slice().reverse().map(l => `
+        <button class="les-knop" data-les="${esc(l.id)}">
+          <span>
+            <span class="t">${esc(l.titel)}</span>
+            <span class="label ${l.open ? 'open' : ''}">${l.open ? 'open' : 'gesloten'}</span><br>
+            <span class="d">${esc(l.datum || '')}${l.datum ? ' · ' : ''}${l.doelen.length} doel${l.doelen.length === 1 ? '' : 'en'}
+              · zelf ${fmt(l.wz)}% · leerkracht ${fmt(l.wl)}%</span>
+          </span>
+          <span class="pijl">›</span>
+        </button>`).join('') : '<div class="kaart leeg-staat">Nog geen lessen. Voeg een les toe in het tabblad Lessen van de klas-Sheet.</div>'}
+    </div>`;
+  $$('[data-les]').forEach(b => b.onclick = () => openLkLes(b.dataset.les));
+  $('#vernieuwLessen').onclick = () => aanmelden(true);
+}
+
+async function openLkLes(id) {
+  verwijderOpslaanbalk();
+  app.innerHTML = '<p class="bezig"><span class="spinner"></span>Scores ophalen…</p>';
+  try {
+    const r = await api('leerkrachtLes', { klas: S.klas, lkcode: S.lkcode, les: id });
+    const sc = {};
+    r.scores.forEach(s => { sc[`${s.leerling}|${s.doel}|${s.rol}`] = s; });
+    S.lk = { ...r, sc };
+    S.vuil = {};
+    toonLkLes();
+  } catch (e) {
+    melding(e.message, 'fout');
+    toonLkLessen();
+  }
+}
+
+function lkWaarde(code, doel, rol) {
+  if (rol === 'leerkracht') {
+    const k = `${code}|${doel}`;
+    if (k in S.vuil) return S.vuil[k];
+  }
+  const s = S.lk.sc[`${code}|${doel}|${rol}`];
+  return s ? s.score : '';
+}
+
+function rijGemiddelde(code) {
+  const { les, doelen } = S.lk;
+  const e = doelen.map(g => eind(lkWaarde(code, g.id, 'zelf'), lkWaarde(code, g.id, 'leerkracht'), les)).filter(x => x !== '');
+  return e.length ? Math.round(e.reduce((a, b) => a + b, 0) / e.length * 100) / 100 : '';
+}
+
+function toonLkLes() {
+  const { les, doelen, leerlingen } = S.lk;
+  const waarden = schaalWaarden(les);
+  app.className = 'breed';
+  app.innerHTML = `
+    <button class="link terug" id="terug">‹ Alle lessen</button>
+    <h2>${esc(les.titel)} <span class="label ${les.open ? 'open' : ''}">${les.open ? 'open voor leerlingen' : 'gesloten voor leerlingen'}</span></h2>
+    <p class="sub">${esc(les.datum || '')}${les.datum ? ' · ' : ''}Eindscore = ${fmt(les.wz)}% zelfevaluatie + ${fmt(les.wl)}% leerkracht · score ${fmt(les.min)}–${fmt(les.max)}</p>
+    <div class="werkbalk">
+      <button id="vernieuw">Vernieuwen</button>
+      <div class="legende">
+        <span><span class="stip" style="background:var(--zelf-licht);border:1px solid #e9cf96"></span>zelfevaluatie</span>
+        <span><span class="stip" style="background:#fff;border:1px solid var(--lijn)"></span>jouw score</span>
+        <span><span class="stip" style="background:var(--accent)"></span>eindscore</span>
+        <span><span class="vink">✓</span> leerling heeft alles ingevuld</span>
+      </div>
+    </div>
+    ${!doelen.length ? '<div class="kaart leeg-staat">Voor deze les zijn nog geen doelen aangevinkt. Doe dat in het tabblad Doelen van de klas-Sheet en klik op Vernieuwen.</div>' :
+      !leerlingen.length ? '<div class="kaart leeg-staat">Nog geen leerlingen (tabblad Leerlingen in de klas-Sheet).</div>' : `
+    <div class="raster-wrap">
+      <table class="raster">
+        <thead><tr>
+          <th class="naam">Leerling</th>
+          ${doelen.map(g => `<th class="dkop" title="${esc(g.tekst)}"><span class="nr">${esc(g.id)}</span><span class="dt">${esc(g.tekst)}</span></th>`).join('')}
+          <th>Gem. eind</th>
+        </tr></thead>
+        <tbody>
+          ${leerlingen.map(ll => {
+            const alles = doelen.every(g => lkWaarde(ll.code, g.id, 'zelf') !== '');
+            return `<tr>
+              <td class="naam">${esc(ll.naam)}${alles ? '<span class="vink" title="Zelfevaluatie volledig">✓</span>' : ''}<span class="code">${esc(ll.code)}</span></td>
+              ${doelen.map(g => {
+                const z = lkWaarde(ll.code, g.id, 'zelf');
+                const k = lkWaarde(ll.code, g.id, 'leerkracht');
+                const invoer = waarden
+                  ? `<select data-ll="${esc(ll.code)}" data-doel="${esc(g.id)}" aria-label="Score ${esc(ll.naam)} ${esc(g.id)}">
+                       <option value=""></option>
+                       ${waarden.map(w => `<option ${k === w ? 'selected' : ''}>${w}</option>`).join('')}
+                     </select>`
+                  : `<input type="number" step="0.5" min="${les.min}" max="${les.max}" value="${k === '' ? '' : k}"
+                       data-ll="${esc(ll.code)}" data-doel="${esc(g.id)}" aria-label="Score ${esc(ll.naam)} ${esc(g.id)}">`;
+                return `<td><div class="cel" data-cel="${esc(ll.code)}|${esc(g.id)}">
+                  <span class="z ${z === '' ? 'leeg' : ''}" title="Zelfevaluatie">${z === '' ? '–' : fmt(z)}</span>
+                  ${invoer}
+                  <span class="e">${fmt(eind(z, k, les))}</span>
+                </div></td>`;
+              }).join('')}
+              <td class="gem" data-gem="${esc(ll.code)}">${fmt(rijGemiddelde(ll.code))}</td>
+            </tr>`;
+          }).join('')}
+        </tbody>
+      </table>
+    </div>`}`;
+
+  const weg = () => !Object.keys(S.vuil).length || confirm('Je hebt niet-opgeslagen wijzigingen. Toch doorgaan?');
+  $('#terug').onclick = () => { if (weg()) { S.vuil = {}; toonLkLessen(); } };
+  $('#vernieuw').onclick = () => { if (weg()) openLkLes(les.id); };
+  $$('.cel select, .cel input').forEach(el => {
+    el.addEventListener(el.tagName === 'SELECT' ? 'change' : 'input', () => wijzigLk(el));
+  });
+  toonOpslaanbalk();
+}
+
+function wijzigLk(el) {
+  const { les } = S.lk;
+  const code = el.dataset.ll, doel = el.dataset.doel, key = `${code}|${doel}`;
+  const nieuw = el.value === '' ? '' : Number(el.value);
+  const orig = S.lk.sc[`${code}|${doel}|leerkracht`];
+  const origW = orig ? orig.score : '';
+  if (nieuw === origW) delete S.vuil[key]; else S.vuil[key] = nieuw;
+  const cel = el.closest('.cel');
+  cel.classList.toggle('vuil', key in S.vuil);
+  $('.e', cel).textContent = fmt(eind(lkWaarde(code, doel, 'zelf'), nieuw, les));
+  $(`[data-gem="${CSS.escape(code)}"]`).textContent = fmt(rijGemiddelde(code));
+  toonOpslaanbalk();
+}
+
+function toonOpslaanbalk() {
+  let b = $('#opslaanbalk');
+  if (!b) {
+    b = document.createElement('div');
+    b.id = 'opslaanbalk';
+    b.className = 'opslaanbalk';
+    document.body.appendChild(b);
+  }
+  const n = Object.keys(S.vuil).length;
+  b.innerHTML = `<span>${n ? `${n} wijziging${n > 1 ? 'en' : ''} niet opgeslagen` : 'Alles is opgeslagen'}</span>
+    <button class="hoofd" id="opslaan" ${n ? '' : 'disabled'}>Opslaan</button>`;
+  $('#opslaan').onclick = bewaarLk;
+}
+
+function verwijderOpslaanbalk() {
+  const b = $('#opslaanbalk');
+  if (b) b.remove();
+}
+
+async function bewaarLk() {
+  const { les } = S.lk;
+  const items = Object.entries(S.vuil).map(([key, score]) => {
+    const [leerling, doel] = key.split('|');
+    return { leerling, doel, score };
+  });
+  for (const it of items) {
+    if (it.score !== '' && (isNaN(it.score) || it.score < les.min || it.score > les.max)) {
+      melding(`Scores moeten tussen ${fmt(les.min)} en ${fmt(les.max)} liggen.`, 'fout');
+      return;
+    }
+  }
+  const knop = $('#opslaan');
+  knop.disabled = true;
+  knop.innerHTML = '<span class="spinner"></span>Opslaan…';
+  try {
+    await api('leerkrachtBewaar', { klas: S.klas, lkcode: S.lkcode, les: les.id, scores: items });
+    items.forEach(it => {
+      S.lk.sc[`${it.leerling}|${it.doel}|leerkracht`] = { leerling: it.leerling, doel: it.doel, rol: 'leerkracht', score: it.score };
+    });
+    S.vuil = {};
+    $$('.cel.vuil').forEach(c => c.classList.remove('vuil'));
+    toonOpslaanbalk();
+    melding('Opgeslagen', 'ok');
+  } catch (e) {
+    melding(e.message, 'fout');
+    toonOpslaanbalk();
+  }
+}
+
+/* ============================================================
+ *  DEMOMODUS (alleen actief zolang API_URL niet ingevuld is)
+ * ============================================================ */
+const DEMO = {
+  lkcode: 'demo',
+  klassen: ['3A'],
+  lln: [
+    { code: 'AB12', naam: 'Amira Janssens' },
+    { code: 'CD34', naam: 'Bram Peeters' },
+    { code: 'EF56', naam: 'Chloé Maes' },
+    { code: 'GH78', naam: 'Daan Willems' },
+  ],
+  doelen: [
+    { id: 'D1', tekst: 'Ik kan de grootste gemeenschappelijke deler bepalen.' },
+    { id: 'D2', tekst: 'Ik kan een breuk volledig vereenvoudigen.' },
+    { id: 'D3', tekst: 'Ik kan breuken gelijknamig maken.' },
+    { id: 'D4', tekst: 'Ik kan breuken optellen en aftrekken.' },
+    { id: 'D5', tekst: 'Ik controleer mijn antwoord.' },
+  ],
+  lessen: [
+    { id: 'L1', titel: 'Breuken vereenvoudigen', datum: '24/11/2026', doelen: ['D1', 'D2', 'D5'], wz: 30, wl: 70, min: 1, max: 4, open: true, toon: true },
+    { id: 'L2', titel: 'Breuken optellen', datum: '26/11/2026', doelen: ['D3', 'D4', 'D5'], wz: 30, wl: 70, min: 1, max: 4, open: true, toon: false },
+  ],
+  sc: {
+    'L1|D1|CD34|zelf': 3, 'L1|D2|CD34|zelf': 2, 'L1|D5|CD34|zelf': 4,
+    'L1|D1|CD34|leerkracht': 3, 'L1|D2|CD34|leerkracht': 3, 'L1|D5|CD34|leerkracht': 2,
+    'L1|D1|EF56|zelf': 4, 'L1|D2|EF56|zelf': 4, 'L1|D1|EF56|leerkracht': 4, 'L1|D2|EF56|leerkracht': 2,
+    'L2|D5|CD34|zelf': 3, 'L2|D5|CD34|leerkracht': 4,
+  },
+};
+
+async function demoApi(actie, d) {
+  await new Promise(r => setTimeout(r, 250));
+  const fout = m => { throw new Error(m); };
+  const lln = () => DEMO.lln.find(l => l.code === String(d.code || '').toUpperCase()) || fout('Deze code is niet gekend in deze klas.');
+  const les = () => DEMO.lessen.find(l => l.id === d.les) || fout('Les niet gevonden.');
+  const lk = () => d.lkcode === DEMO.lkcode || fout('Verkeerde leerkrachtcode.');
+  const doelen = l => DEMO.doelen.filter(g => l.doelen.includes(g.id));
+  const get = k => (k in DEMO.sc ? DEMO.sc[k] : '');
+  switch (actie) {
+    case 'klassen': return { ok: true, klassen: DEMO.klassen };
+    case 'leerlingLogin': { const l = lln(); return { ok: true, naam: l.naam, code: l.code, lessen: DEMO.lessen.filter(x => x.open) }; }
+    case 'leerlingLes': {
+      const l = lln(), ls = les(), dl = doelen(ls), scores = {}, resultaat = {};
+      dl.forEach(g => {
+        const kz = `${ls.id}|${g.id}|${l.code}|zelf`, kk = `${ls.id}|${g.id}|${l.code}|leerkracht`;
+        if (kz in DEMO.sc) scores[g.id] = { score: get(kz) };
+        resultaat[g.id] = { leerkracht: get(kk), eind: eind(get(kz), get(kk), ls) };
+      });
+      return { ok: true, les: ls, doelen: dl, scores, resultaat: ls.toon ? resultaat : null };
+    }
+    case 'leerlingBewaar': { const l = lln(), ls = les(); d.scores.forEach(s => { DEMO.sc[`${ls.id}|${s.doel}|${l.code}|zelf`] = s.score; }); return { ok: true }; }
+    case 'leerkrachtLogin': lk(); return { ok: true, lessen: DEMO.lessen, leerlingen: DEMO.lln };
+    case 'leerkrachtLes': {
+      lk(); const ls = les(), scores = [];
+      Object.keys(DEMO.sc).forEach(k => {
+        const [l, doel, code, rol] = k.split('|');
+        if (l === ls.id && DEMO.sc[k] !== '') scores.push({ leerling: code, doel, rol, score: DEMO.sc[k], opm: '' });
+      });
+      return { ok: true, les: ls, doelen: doelen(ls), leerlingen: DEMO.lln, scores };
+    }
+    case 'leerkrachtBewaar': { lk(); const ls = les(); d.scores.forEach(s => { DEMO.sc[`${ls.id}|${s.doel}|${s.leerling}|leerkracht`] = s.score; }); return { ok: true }; }
+    default: fout('Onbekende actie.');
+  }
+}
+
+start();
+</script>
+</body>
+</html>
